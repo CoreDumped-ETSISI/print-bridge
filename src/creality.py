@@ -4,6 +4,7 @@ import argparse
 
 url = "http://creality.local"
 
+
 def recibir_info_cabezal(): 
     cabezal=requests.get(url + "/printer/objects/query?extruder").json()["result"]["status"]["extruder"]
     temperatura=cabezal["temperature"]
@@ -17,6 +18,14 @@ def recibir_info_camilla():
     temperatura_deseada=camilla["target"]
     poder=camilla["power"]
     return temperatura,temperatura_deseada,poder
+
+def recibir_info_impresion():
+    impreso=requests.get(url + "/printer/objects/query").json()["result"]["status"]
+    total_time=impreso["print_stats"]["total_duration"]
+    state=impreso["print_stats"]["state"]
+    porcentage_hecho=impreso["display_status"]["progress"]
+
+    return state,total_time,porcentage_hecho
 
 def comandos(comando):
     """Solo sirve para comando gcode, ejemplo G28"""
@@ -67,6 +76,8 @@ parser.add_argument("--resume",action="store_true",help="Reanuda la impresion si
 parser.add_argument("--stop",action="store_true",help="Para totalmente la impresora y todo")
 parser.add_argument("--restart",action="store_true",help="Si se cambia algo, o con un stop, reinicia el firmware")
 
+parser.add_argument("--info",action="store_true",help="Recibes el estado de la impresion, el tiempo total, y el porcentaje hecho")
+
 args=parser.parse_args()
 
 if args.extruder:
@@ -89,3 +100,5 @@ if args.stop:
     stop()
 if args.restart:
     restart()
+if args.info:
+    print(recibir_info_impresion()) 
