@@ -20,7 +20,7 @@ def recibir_info_camilla():
     return temperatura,temperatura_deseada,poder
 
 def recibir_info_impresion():
-    impreso=requests.get(url + "/printer/objects/query").json()["result"]["status"]
+    impreso=requests.get(url + "/printer/objects/query?print_stats&display_status").json()["result"]["status"]
     total_time=impreso["print_stats"]["total_duration"]
     state=impreso["print_stats"]["state"]
     porcentage_hecho=impreso["display_status"]["progress"]
