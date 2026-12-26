@@ -1,12 +1,130 @@
-const DIC = {"La impresora no está parada": "The printer is not stopped", "La impresora está imprimiendo o no responde": "The printer is printing or not responding", "Inicio": "Home", "Visor": "Viewer", "Cola": "Queue", "Impresora 3D de la asociación": "Association 3D printer", "Información de la impresora": "Printer information", "Cama": "Bed", "Ver": "View", "Pulsa un botón.": "Press a button.", "Enviar una impresión": "Send a print", "Arrastra aquí tu archivo .gcode": "Drop your .gcode file here", "o haz clic para elegirlo": "or click to choose it", "Modo avanzado": "Advanced mode", "Tipo de filamento": "Filament type", "Color": "Colour", "Negro": "Black", "Blanco": "White", "Rojo": "Red", "Azul": "Blue", "Verde": "Green", "Amarillo": "Yellow", "Tiempo de impresión": "Print time", "Material estimado (gramos)": "Estimated material (grams)", "Tipo de soporte": "Support type", "Ninguno": "None", "Árbol": "Tree", "Orgánico": "Organic", "Urgencia": "Urgency", "Urgente": "Urgent", "Sin prisa": "No rush", "Tipo de relleno": "Infill pattern", "Cúbico": "Cubic", "Triángulos": "Triangles", "Panal": "Honeycomb", "Líneas": "Lines", "Porcentaje de relleno": "Infill percentage", "Cantidad de paredes": "Wall count", "Altura de capa (mm)": "Layer height (mm)", "Enviar": "Send", "Solo se admiten archivos .gcode": "Only .gcode files are allowed", "Falta el archivo .gcode": "The .gcode file is missing", "Pedido guardado. Ya aparece en el visor.": "Order saved. It is now in the viewer.", "Visor de pedidos": "Order viewer", "Información": "Information", "Elige un pedido.": "Choose an order.", "No hay pedidos pendientes.": "No pending orders.", "Capa": "Layer", "Ver solo esta capa": "Show only this layer", "Arrastra para girar y usa la rueda para acercar.": "Drag to rotate, scroll to zoom.", "✓ Aceptar pedido": "✓ Accept order", "Control de la impresora": "Printer control", "Pausa": "Pause", "Reanudar": "Resume", "Pared exterior": "Outer wall", "Pared interior": "Inner wall", "Soporte": "Support", "Techo/suelo": "Top/bottom", "Relleno sólido": "Solid infill", "Relleno": "Infill", "Borde/falda": "Brim/skirt", "Otros": "Other", "Tiempo": "Time", "Filamento": "Filament", "Velocidad media": "Average speed", "Velocidad máxima": "Max speed", "Capas": "Layers", "Cola de impresión": "Print queue", "Filamento cargado:": "Loaded filament:", "Guardar": "Save", "Confirmo que la impresora está libre": "I confirm the printer is free", "Marcar como ocupada": "Mark as busy", "🟢 Impresora libre": "🟢 Printer free", "🔴 Sin confirmar: no se puede imprimir": "🔴 Not confirmed: printing is blocked", "Sin hora: falta confirmar que la impresora está libre": "No time yet: confirm the printer is free", "Ya se cambió": "Already changed", "Todavía no": "Not yet", "Ya empezó a imprimirse": "It has started printing", "¿Abortar la impresión?": "Abort the print?", "¿Parar del todo la impresora?": "Stop the printer completely?", "¿Reiniciar el firmware?": "Restart the firmware?"};
-const PATRONES = [[/^Empieza: (.*) · Termina: (.*)$/, 'Starts: $1 · Ends: $2'],
+const DIC = {
+  "Saltar al contenido principal": "Skip to main content",
+  "La impresora no está parada": "The printer is not stopped",
+  "La impresora está imprimiendo o no responde": "The printer is printing or not responding",
+  "Inicio": "Home",
+  "Visor": "Viewer",
+  "Cola": "Queue",
+  "Impresora 3D de la asociación": "Association 3D printer",
+  "Envía piezas .gcode y consulta el estado de la Creality CR-10 V2 del laboratorio": "Send .gcode files and monitor the lab's Creality CR-10 V2",
+  "Información de la impresora": "Printer information",
+  "Cama": "Bed",
+  "Ver": "View",
+  "Pulsa un botón.": "Press a button.",
+  "Acciones rápidas para pausar o cancelar la impresión activa": "Quick actions to pause or cancel the active print",
+  "Enviar una impresión": "Send a print",
+  "Arrastra aquí tu archivo .gcode": "Drop your .gcode file here",
+  "o haz clic para elegirlo": "or click to choose it",
+  "Formato admitido: .gcode (OrcaSlicer)": "Supported format: .gcode (OrcaSlicer)",
+  "Modo avanzado": "Advanced mode",
+  "Tipo de filamento": "Filament type",
+  "Color": "Colour",
+  "Negro": "Black",
+  "Blanco": "White",
+  "Rojo": "Red",
+  "Azul": "Blue",
+  "Verde": "Green",
+  "Amarillo": "Yellow",
+  "Tiempo de impresión": "Print time",
+  "Material estimado (gramos)": "Estimated material (grams)",
+  "Tipo de soporte": "Support type",
+  "Ninguno": "None",
+  "Árbol": "Tree",
+  "Orgánico": "Organic",
+  "Urgencia": "Urgency",
+  "Urgente": "Urgent",
+  "Sin prisa": "No rush",
+  "Tipo de relleno": "Infill pattern",
+  "Cúbico": "Cubic",
+  "Triángulos": "Triangles",
+  "Panal": "Honeycomb",
+  "Líneas": "Lines",
+  "Porcentaje de relleno": "Infill percentage",
+  "Cantidad de paredes": "Wall count",
+  "Altura de capa (mm)": "Layer height (mm)",
+  "Enviar": "Send",
+  "Solo se admiten archivos .gcode": "Only .gcode files are allowed",
+  "Falta el archivo .gcode": "The .gcode file is missing",
+  "Pedido guardado. Ya aparece en el visor.": "Order saved. It is now in the viewer.",
+  "Visor de pedidos": "Order viewer",
+  "Inspecciona las trayectorias por capa y valida los parámetros antes de subir a Moonraker": "Inspect layer toolpaths and validate print settings before uploading to Moonraker",
+  "Pedidos pendientes": "Pending orders",
+  "Cargando…": "Loading…",
+  "Información": "Information",
+  "Elige un pedido.": "Choose an order.",
+  "No hay pedidos pendientes.": "No pending orders.",
+  "Cargando pieza…": "Loading part…",
+  "No se pudo abrir el pedido.": "Could not open the order.",
+  "Arriba, lo calculado a partir del archivo; debajo, lo que indicó quien lo envió.": "Above, values parsed from the file; below, values submitted with the request.",
+  "Aceptando y subiendo el archivo…": "Accepting and uploading file…",
+  "No se pudo aceptar el pedido.": "Could not accept the order.",
+  "Pedido aceptado y archivo subido.": "Order accepted and file uploaded.",
+  "Pedido aceptado, pero NO se pudo subir el archivo (mira abajo).": "Order accepted, but the file could not be uploaded (see below).",
+  "Capa": "Layer",
+  "Ver solo esta capa": "Show only this layer",
+  "Arrastra para girar y usa la rueda para acercar.": "Drag to rotate, scroll to zoom.",
+  "Aceptar pedido": "Accept order",
+  "✓ Aceptar pedido": "Accept order",
+  "Control de la impresora": "Printer control",
+  "Pausa": "Pause",
+  "Reanudar": "Resume",
+  "Pared exterior": "Outer wall",
+  "Pared interior": "Inner wall",
+  "Soporte": "Support",
+  "Techo/suelo": "Top/bottom",
+  "Relleno sólido": "Solid infill",
+  "Relleno": "Infill",
+  "Borde/falda": "Brim/skirt",
+  "Otros": "Other",
+  "Tiempo": "Time",
+  "Filamento": "Filament",
+  "Velocidad media": "Average speed",
+  "Velocidad máxima": "Max speed",
+  "Capas": "Layers",
+  "Cola de impresión": "Print queue",
+  "Planificación automática por franjas de día y noche según urgencia, filamento y duración": "Automatic day and night scheduling based on urgency, filament, and duration",
+  "Filamento cargado:": "Loaded filament:",
+  "Guardar": "Save",
+  "Confirmo que la impresora está libre": "I confirm the printer is free",
+  "Marcar como ocupada": "Mark as busy",
+  "Impresora libre": "Printer free",
+  "🟢 Impresora libre": "Printer free",
+  "Sin confirmar: no se puede imprimir": "Not confirmed: printing is blocked",
+  "🔴 Sin confirmar: no se puede imprimir": "Not confirmed: printing is blocked",
+  "Sin hora: falta confirmar que la impresora está libre": "No time yet: confirm the printer is free",
+  "Ya se cambió": "Already changed",
+  "Todavía no": "Not yet",
+  "Ese trabajo no arranca hasta que se cambie.": "This job will not start until the filament is changed.",
+  "Ya empezó a imprimirse": "It has started printing",
+  "No hay pedidos aceptados con tiempo en el gcode.": "No accepted orders with print time in the gcode.",
+  "¿Abortar la impresión?": "Abort the print?",
+  "¿Parar del todo la impresora?": "Stop the printer completely?",
+  "¿Reiniciar el firmware?": "Restart the firmware?",
+  "Repositorio en GitHub": "GitHub repository",
+  "Licencia GPL-3.0": "GPL-3.0 License"
+};
+
+const PATRONES = [
+  [/^Empieza: (.*) · Termina: (.*)$/, 'Starts: $1 · Ends: $2'],
+  [/^Hay que cambiar el filamento a (\w+) (\w+)$/, (_, m, col) => `Change the filament to ${m} ${DIC[col] || col}`],
   [/^Hay que cambiar el filamento a (.*)$/, 'Change the filament to $1'],
-  [/^⚠ Antes hay que cambiar a (.*)$/, '⚠ First change to $1'],
+  [/^Antes hay que cambiar a (\w+) (\w+)$/, (_, m, col) => `First change to ${m} ${DIC[col] || col}`],
+  [/^Antes hay que cambiar a (.*)$/, 'First change to $1'],
+  [/^⚠ Antes hay que cambiar a (.*)$/, 'First change to $1'],
+  [/^Sin tiempo en el gcode \(fuera de la cola\): (.*)$/, 'Missing print time in gcode (outside queue): $1'],
   [/^Cola de (día|noche) · (Urgente|Normal|Sin prisa) · (\w+) (\w+) · (.*) · (\d+) puntos$/,
-    (_, c, u, m, col, g, n) => `${c === 'día' ? 'Day' : 'Night'} queue · ${DIC[u] || u} · ${m} ${DIC[col] || col} · ${g} · ${n} points`]];
-let idioma = 'es', temaGuardado = null;
-try { idioma = localStorage.getItem('idioma') || 'es'; temaGuardado = localStorage.getItem('modo'); } catch {}
+    (_, c, u, m, col, g, n) => `${c === 'día' ? 'Day' : 'Night'} queue · ${DIC[u] || u} · ${m} ${DIC[col] || col} · ${g} · ${n} points`]
+];
+
+let idioma = 'es';
+let temaGuardado = 'oscuro';
+try {
+  idioma = localStorage.getItem('idioma') || 'es';
+  temaGuardado = localStorage.getItem('modo') || 'oscuro';
+} catch {}
 const guardarPref = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+document.documentElement.dataset.modo = temaGuardado;
 
 window.t = texto => {
   if (idioma === 'es') return texto;
@@ -16,14 +134,87 @@ window.t = texto => {
   return texto;
 };
 
-document.body.insertAdjacentHTML('afterbegin', `<header>
-  <a class="logo" href="/" aria-label="CoreDumped">
-    <svg viewBox="84 60 243 197"><path fill="currentColor" d="M198.83,137.09v10.67a12.87,12.87,0,0,1-5.51,10.42L91.11,218.66c-2.63,1.89-6.44.14-6.45-3l0-9.2a15.59,15.59,0,0,1,6.69-12.68L169.64,148a7.18,7.18,0,0,0,.08-11.6L91.12,86.11a15.56,15.56,0,0,1-6.48-12.52l0-5.45c0-3.12,3.87-4.86,6.5-2.92l102.33,61.54A12.85,12.85,0,0,1,198.83,137.09Z"/><rect class="parpadeo" x="212" y="236" width="115" height="20" rx="3"/></svg>
-    <span class="nombre">CoreDumped</span></a>
-  <nav><a href="/">Inicio</a><a href="/visor">Visor</a><a href="/cola">Cola</a>
-    <span class="idiomas"><button data-idioma="es">ES</button><button data-idioma="en">EN</button></span>
-    <button id="modo" aria-label="Modo claro u oscuro">☼</button></nav></header>`);
-document.querySelector(`nav a[href="${location.pathname}"]`)?.classList.add('activa');
+document.body.insertAdjacentHTML('afterbegin', `
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="logo" href="/" aria-label="CoreDumped PrintBridge">
+          <span class="navbar-logo" aria-hidden="true">
+            <svg class="prompt-svg" viewBox="0 0 112.57 154.99">
+              <path fill="currentColor" fill-rule="evenodd" d="M112.57,72.68V83.35a12.92,12.92,0,0,1-5.44,10.42L6.37,154.25c-2.59,1.89-6.35.14-6.36-3l0-9.2a15.65,15.65,0,0,1,6.59-12.68L83.78,83.63A7.24,7.24,0,0,0,83.86,72L6.38,21.7A15.64,15.64,0,0,1,0,9.18L0,3.73C0,.61,3.83-1.12,6.42.82L107.3,62.36A12.9,12.9,0,0,1,112.57,72.68Z"/>
+            </svg>
+            <svg class="cursor-svg" viewBox="0 0 112.65 14.6">
+              <rect fill="currentColor" x="0" y="0" width="112.65" height="14.6" rx="2.55" ry="2.55"/>
+            </svg>
+          </span>
+          <span class="nombre">CoreDumped</span>
+        </a>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-app">PrintBridge</span>
+      </div>
+
+      <button type="button" id="menu-toggle" class="icon-btn menu-btn" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-panel">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6l-12 12"/><path d="M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <nav id="nav-panel" class="nav-panel" aria-label="Navegación principal">
+        <div class="nav-links">
+          <a href="/">Inicio</a>
+          <a href="/visor">Visor</a>
+          <a href="/cola">Cola</a>
+        </div>
+        <div class="nav-controls">
+          <span class="idiomas" role="group" aria-label="Idioma">
+            <button type="button" data-idioma="es">ES</button>
+            <button type="button" data-idioma="en">EN</button>
+          </span>
+          <button type="button" id="modo" class="icon-btn" aria-label="Cambiar a modo claro">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
+              <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+`);
+
+document.body.insertAdjacentHTML('beforeend', `
+  <footer class="site-footer">
+    <p class="footer-brand">© ${new Date().getFullYear()} Core Dumped · PrintBridge</p>
+    <p>Creality CR-10 V2 · ETSISI, UPM</p>
+    <p>
+      <a href="https://github.com/CoreDumped-ETSISI/PrintBridge" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+      ·
+      <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Licencia GPL-3.0</a>
+    </p>
+  </footer>
+`);
+
+const activeLink = document.querySelector(`.nav-links a[href="${location.pathname}"]`);
+if (activeLink) {
+  activeLink.classList.add('activa');
+  activeLink.setAttribute('aria-current', 'page');
+}
+
+const menuBtn = document.getElementById('menu-toggle');
+const navPanel = document.getElementById('nav-panel');
+if (menuBtn && navPanel) {
+  menuBtn.onclick = () => {
+    const open = navPanel.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  };
+}
 
 // El valor enviado al servidor sigue en español aunque se traduzca lo visible
 document.querySelectorAll('option').forEach(o => o.value = o.value);
@@ -37,8 +228,11 @@ function traducir(nodo) {
     const puesto = window.t(es);
     originales.set(nodo, { es, puesto });
     if (nodo.nodeValue !== puesto) nodo.nodeValue = puesto;
-  } else if (!['SCRIPT'].includes(nodo.nodeName)) nodo.childNodes.forEach(traducir);
+  } else if (!['SCRIPT', 'STYLE'].includes(nodo.nodeName)) {
+    nodo.childNodes.forEach(traducir);
+  }
 }
+
 function ponerIdioma(nuevo) {
   idioma = document.documentElement.lang = nuevo;
   guardarPref('idioma', nuevo);
@@ -46,15 +240,28 @@ function ponerIdioma(nuevo) {
   traducir(document.body);
   document.dispatchEvent(new Event('idioma'));
 }
+
+function actualizarLabelModo() {
+  const boton = document.getElementById('modo');
+  if (!boton) return;
+  const oscuro = document.documentElement.dataset.modo !== 'claro';
+  boton.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+}
+
 document.querySelectorAll('[data-idioma]').forEach(b => b.onclick = () => ponerIdioma(b.dataset.idioma));
-if (temaGuardado) document.documentElement.dataset.modo = temaGuardado;
+actualizarLabelModo();
+
 document.getElementById('modo').onclick = () => {
   const raiz = document.documentElement;
-  const oscuro = raiz.dataset.modo ? raiz.dataset.modo === 'oscuro' : matchMedia('(prefers-color-scheme:dark)').matches;
+  const oscuro = raiz.dataset.modo !== 'claro';
   raiz.dataset.modo = oscuro ? 'claro' : 'oscuro';
   guardarPref('modo', raiz.dataset.modo);
+  actualizarLabelModo();
+  document.dispatchEvent(new Event('tema'));
 };
+
 new MutationObserver(cambios => cambios.forEach(c =>
   c.type === 'characterData' ? traducir(c.target) : c.addedNodes.forEach(traducir)
 )).observe(document.body, { childList: true, subtree: true, characterData: true });
+
 ponerIdioma(idioma);

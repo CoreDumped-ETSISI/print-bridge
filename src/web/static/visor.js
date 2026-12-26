@@ -62,8 +62,18 @@ function leer(texto) {
 }
 
 function dibujar() {
-  const lienzo = $('vista'), g = lienzo.getContext('2d');
-  const w = lienzo.width = lienzo.clientWidth, h = lienzo.height = lienzo.clientHeight;
+  const lienzo = $('vista');
+  const w = lienzo.clientWidth, h = lienzo.clientHeight;
+  if (!w || !h) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)) {
+    lienzo.width = Math.round(w * dpr);
+    lienzo.height = Math.round(h * dpr);
+  }
+  const g = lienzo.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+
   const s = Math.min(w, h) / 380 * zoom;
   const cos = Math.cos(giro), sin = Math.sin(giro);
   const punto = (x, y, z) => {
@@ -72,19 +82,30 @@ function dibujar() {
             h / 2 - ((dx * sin + dy * cos) * Math.sin(incl) + (z - alto / 2) * Math.cos(incl)) * s];
   };
   const linea = (a, b) => { g.moveTo(...a); g.lineTo(...b); };
-  g.strokeStyle = '#4a5a4a';
+
+  g.globalAlpha = 1;
+  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(95, 176, 48, 0.22)';
   g.beginPath();
   for (let i = 0; i <= 300; i += 50) {
     linea(punto(i, 0, 0), punto(i, 300, 0));
     linea(punto(0, i, 0), punto(300, i, 0));
   }
   g.stroke();
+
+  g.strokeStyle = 'rgba(95, 176, 48, 0.5)';
+  g.beginPath();
+  linea(punto(0, 0, 0), punto(300, 0, 0));
+  linea(punto(0, 0, 0), punto(0, 300, 0));
+  g.stroke();
+
   const n = +$('capas').value;
-  $('num').textContent = capas.length ? `${n} de ${capas.length} (Z = ${capas[n - 1].z.toFixed(2)} mm)` : '0';
-  g.lineWidth = Math.max(1, s * 0.4);
+  $('num').textContent = capas.length ? `${n} / ${capas.length} (Z = ${capas[n - 1].z.toFixed(2)} mm)` : '0';
+  g.lineWidth = Math.max(1.1, s * 0.4);
   for (const [i0, capa] of capas.slice($('sola').checked ? n - 1 : 0, n).entries()) {
-    g.globalAlpha = i0 % 2 ? 0.75 : 1;
+    g.globalAlpha = i0 % 2 ? 0.78 : 1;
     capa.seg.forEach((seg, t) => {
+      if (!seg.length) return;
       g.strokeStyle = TIPOS[t][1];
       g.beginPath();
       for (let i = 0; i < seg.length; i += 4)
@@ -92,6 +113,7 @@ function dibujar() {
       g.stroke();
     });
   }
+  g.globalAlpha = 1;
 }
 
 function centrar() {
@@ -108,22 +130,25 @@ function centrar() {
   zoom = Math.min(3, Math.max(1, 220 / Math.max(x1 - x0, y1 - y0, alto, 1)));
 }
 
-function crear(etiqueta, texto) {
+function crear(etiqueta, texto, clase = '') {
   const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
   el.textContent = texto;
   return el;
 }
 
-async function abrir(pedido) {
+async function abrir(pedido, boton) {
   actual = null;
   $('aceptar').disabled = true;
+  document.querySelectorAll('#lista button').forEach(b => b.classList.toggle('is-active', b === boton));
   $('info').textContent = 'Cargando pieza…';
   const r = await fetch(`/api/pedidos/${pedido.id}/gcode`);
   if (!r.ok) { $('info').textContent = 'No se pudo abrir el pedido.'; return; }
   const texto = await r.text();
   capas = leer(texto);
   centrar();
-  $('capas').max = $('capas').value = capas.length || 1;
+  $('capas').max = capas.length || 1;
+  $('capas').value = capas.length || 1;
   const dato = re => (texto.match(re) || [])[1];
   const metros = dato(/; (?:total )?filament used \[mm\] *[=:] *([\d.]+)/);
   const gramos = dato(/; (?:total )?filament used \[g\] *[=:] *([\d.]+)/);
@@ -150,11 +175,20 @@ async function abrir(pedido) {
 
 async function iniciar() {
   const pedidos = await (await fetch('/api/pedidos')).json();
-  $('lista').textContent = pedidos.length ? '' : 'No hay pedidos pendientes.';
-  for (const p of pedidos) {
-    const b = crear('button', `${p.datos.fecha} · ${p.datos.archivo} · ${p.datos.urgencia}`);
-    b.onclick = () => abrir(p);
-    $('lista').append(b);
+  $('lista').replaceChildren();
+  if (!pedidos.length) {
+    $('lista').textContent = 'No hay pedidos pendientes.';
+  } else {
+    for (const p of pedidos) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.append(
+        crear('span', p.datos.archivo, 'order-title'),
+        crear('span', `${p.datos.fecha} · ${p.datos.urgencia}`, 'order-meta')
+      );
+      b.onclick = () => abrir(p, b);
+      $('lista').append(b);
+    }
   }
   dibujar();
 }
@@ -175,7 +209,10 @@ $('aceptar').onclick = async () => {
   iniciar();
 };
 
-$('leyenda').innerHTML = TIPOS.map(t => `<span style="color:${t[1]}">■</span>${t[0]} `).join(' ');
+$('leyenda').innerHTML = TIPOS.map(t =>
+  `<span class="legend-item"><i class="legend-dot" style="background:${t[1]}" aria-hidden="true"></i><span>${t[0]}</span></span>`
+).join('');
+
 $('capas').oninput = $('sola').onchange = dibujar;
 let antes = null;
 $('vista').onpointerdown = e => { antes = e; $('vista').setPointerCapture(e.pointerId); };
@@ -188,4 +225,5 @@ $('vista').onpointermove = e => {
   requestAnimationFrame(dibujar);
 };
 $('vista').onwheel = e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.15 : 0.87; dibujar(); };
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(dibujar).observe($('vista'));
 iniciar();

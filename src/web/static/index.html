@@ -1,49 +1,127 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Impresora 3D de la asociación</title>
-<link rel="stylesheet" href="/static/styles.css">
-<main>
-  <h1>Impresora 3D de la asociación</h1>
-  <h2>Información de la impresora</h2>
-  <div class="fila info">
-    <button type="button" data-orden="extruder">Extruder</button>
-    <button type="button" data-orden="bed">Cama</button>
-    <button type="button" data-orden="info">Ver</button>
-  </div>
-  <pre id="salida" aria-live="polite">Pulsa un botón.</pre>
-
-  <h2>Control de la impresora</h2>
-  <div class="fila info">
-    <button type="button" data-orden="pause">Pausa</button>
-    <button type="button" data-orden="cancel">Cancel</button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impresora 3D · PrintBridge</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script>try{document.documentElement.dataset.modo=localStorage.getItem('modo')||'oscuro'}catch{document.documentElement.dataset.modo='oscuro'}</script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<main id="main-content" tabindex="-1">
+  <div class="page-head">
+    <h1>Impresora 3D de la asociación</h1>
+    <p class="lead">Envía piezas .gcode y consulta el estado de la Creality CR-10 V2 del laboratorio</p>
   </div>
 
-  <h2>Enviar una impresión</h2>
-  <form id="form" class="envio">
-    <label id="zona">
-      <span id="nombre">Arrastra aquí tu archivo .gcode<br>o haz clic para elegirlo</span>
-      <input type="file" id="archivo" accept=".gcode" hidden>
-    </label>
-    <div>
-<label class="switch"><input type="checkbox" id="avanzado"> Modo avanzado</label>
-<label>Tipo de filamento<select id="material" name="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select></label>
-<label>Color<select id="color" name="color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select></label>
-<label>Tiempo de impresión<input id="tiempo" name="tiempo" placeholder="Ej.: 2 h 30 min" required></label>
-<label>Material estimado (gramos)<input name="gramos" type="number" min="1" step="any" required></label>
-<label>Tipo de soporte<select id="soporte" name="soporte"><option>Ninguno</option><option>Normal</option><option>Árbol</option><option>Orgánico</option></select></label>
-<label>Urgencia<select id="urgencia" name="urgencia"><option>Normal</option><option>Urgente</option><option>Sin prisa</option></select></label>
-<label class="avanzado">Tipo de relleno<select id="relleno" name="relleno"><option>Gyroid</option><option>Grid</option><option>Cúbico</option><option>Triángulos</option><option>Panal</option><option>Líneas</option></select></label>
-<label class="avanzado">Porcentaje de relleno<input name="porcentaje" type="number" min="0" max="100" value="15" required></label>
-<label class="avanzado">Cantidad de paredes<input name="paredes" type="number" min="1" max="20" value="2" required></label>
-<label class="avanzado">Altura de capa (mm)<input name="capa" type="number" min="0.05" max="0.6" step="0.01" value="0.2" required></label>
-<button class="principal">Enviar</button>
-<p id="estado" role="status"></p>
-</div>
-  </form>
+  <div class="top-panels">
+    <section class="window">
+      <div class="window-bar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span>creality.py --status</span>
+      </div>
+      <div class="window-body">
+        <h2>Información de la impresora</h2>
+        <div class="fila info">
+          <button type="button" data-orden="extruder">Extruder</button>
+          <button type="button" data-orden="bed">Cama</button>
+          <button type="button" data-orden="info">Ver</button>
+        </div>
+        <pre id="salida" aria-live="polite">Pulsa un botón.</pre>
+      </div>
+    </section>
+
+    <section class="window">
+      <div class="window-bar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span>creality.py --control</span>
+      </div>
+      <div class="window-body">
+        <h2>Control de la impresora</h2>
+        <p class="section-hint">Acciones rápidas para pausar o cancelar la impresión activa</p>
+        <div class="fila info control-panel-actions">
+          <button type="button" data-orden="pause">Pausa</button>
+          <button type="button" data-orden="cancel" class="btn-danger">Cancel</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="window">
+    <div class="window-bar" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span>nuevo-pedido.gcode</span>
+    </div>
+    <div class="window-body">
+      <h2>Enviar una impresión</h2>
+      <form id="form" class="envio">
+        <label id="zona">
+          <span class="zona-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+              <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>
+              <path d="M12 11v6"/>
+              <path d="M9.5 13.5l2.5 -2.5l2.5 2.5"/>
+            </svg>
+          </span>
+          <span id="nombre">Arrastra aquí tu archivo .gcode<br>o haz clic para elegirlo</span>
+          <span class="zona-meta">Formato admitido: .gcode (OrcaSlicer)</span>
+          <input type="file" id="archivo" accept=".gcode" hidden>
+        </label>
+
+        <div class="form-fields">
+          <div class="form-grid">
+            <label class="field">Tipo de filamento
+              <select id="material" name="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select>
+            </label>
+            <label class="field">Color
+              <select id="color" name="color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select>
+            </label>
+            <label class="field">Tiempo de impresión
+              <input id="tiempo" name="tiempo" placeholder="Ej.: 2 h 30 min" required>
+            </label>
+            <label class="field">Material estimado (gramos)
+              <input name="gramos" type="number" min="1" step="any" required>
+            </label>
+            <label class="field">Tipo de soporte
+              <select id="soporte" name="soporte"><option>Ninguno</option><option>Normal</option><option>Árbol</option><option>Orgánico</option></select>
+            </label>
+            <label class="field">Urgencia
+              <select id="urgencia" name="urgencia"><option>Normal</option><option>Urgente</option><option>Sin prisa</option></select>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch"><input type="checkbox" id="avanzado"> Modo avanzado</label>
+          </div>
+
+          <div class="form-grid">
+            <label class="field avanzado">Tipo de relleno
+              <select id="relleno" name="relleno"><option>Gyroid</option><option>Grid</option><option>Cúbico</option><option>Triángulos</option><option>Panal</option><option>Líneas</option></select>
+            </label>
+            <label class="field avanzado">Porcentaje de relleno
+              <input name="porcentaje" type="number" min="0" max="100" value="15" required>
+            </label>
+            <label class="field avanzado">Cantidad de paredes
+              <input name="paredes" type="number" min="1" max="20" value="2" required>
+            </label>
+            <label class="field avanzado">Altura de capa (mm)
+              <input name="capa" type="number" min="0.05" max="0.6" step="0.01" value="0.2" required>
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" class="principal">Enviar</button>
+            <p id="estado" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
 </main>
 <script src="/static/tema.js"></script>
 <script src="/static/impresora.js"></script>
 <script src="/static/app.js"></script>
+</body>
 </html>
