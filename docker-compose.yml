@@ -1,0 +1,47 @@
+services:
+  print-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: print-bridge:latest
+    container_name: print-bridge
+    hostname: print-bridge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8095}:5000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - TZ=Europe/Madrid
+      - DATA_DIR=/data
+      - COMPROBAR_IMPRESION=${COMPROBAR_IMPRESION:-true}
+      - ROOT_PATH=${ROOT_PATH:-/impresora}
+      - MAX_GCODE_MB=${MAX_GCODE_MB:-100}
+      - MOONRAKER_URL=${MOONRAKER_URL:-http://192.168.1.50}
+      - SUPABASE_URL=${SUPABASE_URL:-https://api.coredumped.etsisi.upm.es}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
+      - LOGIN_URL=${LOGIN_URL:-/login?redirect=/impresora/}
+    volumes:
+      - print_bridge_data:/data
+    mem_limit: 256m
+    cpus: 0.5
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=5)\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - print-bridge
+
+volumes:
+  print_bridge_data:
+    name: print_bridge_data
+
+networks:
+  print-bridge:
+    name: print-bridge
+    driver: bridge

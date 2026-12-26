@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visor de pedidos · PrintBridge</title>
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <script>try{document.documentElement.dataset.modo=localStorage.getItem('modo')||'oscuro'}catch{document.documentElement.dataset.modo='oscuro'}</script>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" type="image/svg+xml" href="static/favicon.svg">
+  <script src="static/modo-init.js"></script>
+  <link rel="stylesheet" href="static/styles.css">
 </head>
 <body>
 <main id="main-content" tabindex="-1">
@@ -15,8 +15,24 @@
     <p class="lead">Inspecciona las trayectorias por capa y valida los parámetros antes de subir a Moonraker</p>
   </div>
 
-  <div class="visor-layout">
-    <aside class="window">
+  <section id="visor-restringido" class="window" hidden>
+    <div class="window-bar" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span>visor-gcode.sh --auth</span>
+    </div>
+    <div class="window-body">
+      <h2>Acceso restringido</h2>
+      <p class="section-hint">El visor y los controles de impresión están reservados a administradores y a la persona cuya pieza se está imprimiendo en este momento.</p>
+      <div class="fila">
+        <a id="visor-login-btn" class="btn-principal-link" href="/login?redirect=/impresora/" hidden>Iniciar sesión en Core Dumped</a>
+        <a id="visor-inicio-btn" class="btn-secondary-link" href="./">Volver a inicio</a>
+        <a id="visor-cola-btn" class="btn-secondary-link" href="cola">Ver cola de impresión</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="visor-layout" class="visor-layout" hidden>
+    <aside id="panel-pedidos" class="window">
       <div class="window-bar" aria-hidden="true">
         <i></i><i></i><i></i>
         <span>pedidos/</span>
@@ -34,7 +50,8 @@
       </div>
       <div class="window-body">
         <div class="window-head">
-          <h2>Información</h2>
+          <h2 id="visor-subtitulo">Información</h2>
+          <span id="visor-badge-activo" class="status-badge is-ok" hidden><i class="status-dot" aria-hidden="true"></i><span>Impresión en curso</span></span>
         </div>
         <p id="info" class="visor-hint">Elige un pedido.</p>
         <div id="resumen" class="tarjetas"></div>
@@ -56,17 +73,20 @@
 
         <dl id="detalle" class="detalle"></dl>
 
-        <button type="button" id="aceptar" class="principal" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12l5 5l10 -10"/>
-          </svg>
-          <span>Aceptar pedido</span>
-        </button>
+        <div id="admin-acciones" class="visor-actions" hidden>
+          <button type="button" id="aceptar" class="principal" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12l5 5l10 -10"/>
+            </svg>
+            <span>Aceptar pedido</span>
+          </button>
+          <button type="button" id="rechazar" class="btn-danger" disabled>Rechazar pedido</button>
+        </div>
       </div>
     </section>
   </div>
 
-  <section class="window">
+  <section id="panel-control" class="window" hidden>
     <div class="window-bar" aria-hidden="true">
       <i></i><i></i><i></i>
       <span>creality.py --control</span>
@@ -76,16 +96,16 @@
       <div class="fila info">
         <button type="button" data-orden="pause">Pausa</button>
         <button type="button" data-orden="resume">Reanudar</button>
-        <button type="button" data-orden="restart">Restart</button>
-        <button type="button" data-orden="stop" class="btn-danger">Stop</button>
+        <button type="button" data-orden="restart" class="solo-admin">Restart</button>
+        <button type="button" data-orden="stop" class="btn-danger solo-admin">Stop</button>
         <button type="button" data-orden="cancel" class="btn-danger">Cancel</button>
       </div>
       <pre id="salida" aria-live="polite"></pre>
     </div>
   </section>
 </main>
-<script src="/static/tema.js"></script>
-<script src="/static/impresora.js"></script>
-<script src="/static/visor.js"></script>
+<script src="static/tema.js"></script>
+<script src="static/impresora.js"></script>
+<script src="static/visor.js"></script>
 </body>
 </html>

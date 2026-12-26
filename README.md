@@ -5,52 +5,58 @@
 **Área:** Computadores
 
 ## ¿Qué es?
-Una impresora 3D Creality CR-10 V2 conectada a una Raspberry Pi 3B con Klipper, y una página web para usarla. Un miembro sube un archivo `.gcode` desde la web y la impresora lo imprime; si está ocupada, el archivo espera en una cola. Solo pueden usarla los miembros de la asociación.
+Una impresora 3D Creality CR-10 V2 conectada a una Raspberry Pi 3B con Klipper, y una página web para usarla integrada en `https://coredumped.etsisi.upm.es/impresora/`. Un miembro inicia sesión en la web principal de Core Dumped, sube un archivo `.gcode` y, una vez aceptado por un administrador, el archivo pasa a la cola planificada.
 
-La web se comunica con la impresora mediante un script en Python que usa la API de Moonraker.
+La web se comunica con la impresora mediante `src/web/creality.py` usando la API de Moonraker y valida las sesiones y roles (`member` / `admin`) contra `2026-supabase-backend`.
+
+## Permisos y roles
+- **Visitante sin sesión:** puede consultar temperaturas/estado y la cola de impresión en modo solo lectura.
+- **Miembro autenticado (`member`):** puede subir pedidos `.gcode` y ver la cola. Mientras **su propia impresión está sucediendo en ese momento** en Moonraker, obtiene acceso temporal al `Visor` para ver su pieza activa y usar `Pausa`, `Reanudar` y `Cancel`.
+- **Administrador (`admin`):** gestiona pedidos pendientes (`Aceptar` / `Rechazar`), confirma impresora libre/ocupada, cambia el filamento cargado, inicia impresiones desde la cola, consulta el registro de cambios (`cola.log`) con usuario y dispone de todos los controles (`Stop` y `Restart` incluidos).
 
 ## Requisitos
-- Python 3.13.5 y la librería `requests`
+- Python 3.13+ (`pip install -r requirements.txt`) o Docker + Docker Compose
 - Raspberry Pi 3B con MainsailOS (Klipper + Moonraker + Mainsail)
-- Impresora conectada a la Raspberry Pi por USB, y esta a la red por ethernet
+- Impresora conectada a la Raspberry Pi por USB, y esta alcanzable por red (`MOONRAKER_URL`)
+- Antes de enviar un archivo, lamínalo con el perfil de OrcaSlicer que está en `docs/` (ver [PROFILE.md](docs/PROFILE.md)).
 
-## Cómo usarla
-Hay dos formas:
+## Despliegue con Docker (producción en `core-server`)
+```bash
+cp .env.example .env
+chmod 600 .env
+# Rellenar MOONRAKER_URL y SUPABASE_ANON_KEY (COMPROBAR_IMPRESION=true por defecto)
+docker compose up -d --build
+curl -fsS http://127.0.0.1:8095/healthz
+```
 
-- **Desde la página web** (en desarrollo): <enlace de la web no disponible>. Inicia sesión como miembro, sube tu `.gcode` y envíalo a imprimir.
-- **Desde la red Wi-Fi local:** (temporal, se ira) entra en `http://creality.local` desde cualquier dispositivo conectado a esa red. Se abre Mainsail, la interfaz de la impresora, donde puedes subir archivos, imprimir y ver las temperaturas.
--Antes de enviar un archivo, lamínalo con el perfil de OrcaSlicer que está en `docs/` (el README de esa carpeta explica cómo importarlo).
+El Nginx del host publica la aplicación bajo `https://coredumped.etsisi.upm.es/impresora/` compartiendo el mismo origen que la web principal para reutilizar la sesión de Supabase almacenada en `localStorage` sin cookies wildcard.
 
-## Instalación y uso del script
-    git clone https://github.com/CoreDumped-ETSISI/print-bridge
-    cd print-bridge
-    pip install requests
+## Desarrollo local y tests
+```bash
+pip install -r requirements.txt
+python3 -m unittest discover -s tests -v
+# Arranque local:
+COMPROBAR_IMPRESION=false python3 src/web/web_creality.py
+```
 
-Para probar solo el script de la impresora, sin la web:
-
-    python3 src/impresora.py --cabezal                    # temperatura del hotend
-    python3 src/impresora.py --subir pieza.gcode
-    python3 src/impresora.py --imprimir pieza.gcode
-
-La dirección de la impresora (`http://creality.local`) está al principio de `src/impresora.py`.
+Para probar solo el script CLI de la impresora, sin la web:
+```bash
+MOONRAKER_URL=http://creality.local python3 src/web/creality.py --extruder
+MOONRAKER_URL=http://creality.local python3 src/web/creality.py --subir pieza.gcode
+MOONRAKER_URL=http://creality.local python3 src/web/creality.py --imprimir pieza.gcode
+```
 
 ## Estructura
-- src/   script que controla la impresora y código de la web
-- docs/  perfil de OrcaSlicer necesario para imprimir, con su README
+- `src/web/` — aplicación FastAPI (`web_creality.py`), cliente Moonraker (`creality.py`), planificador (`cola.py`), autenticación Supabase (`auth.py`), auditoría SQLite (`historial.py`) y estáticos (`static/`).
+- `tests/` — pruebas automatizadas de RBAC, impresión activa del autor y auditoría.
+- `docs/` — perfil de OrcaSlicer necesario para imprimir, con su guía.
 
 ## Cómo contribuir
-Lee CONTRIBUTING.md y busca issues con la etiqueta good first issue.
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) y busca issues con la etiqueta `good first issue`.
 
 ## Equipo
 - Responsable: @hlperez73
 - Miembros: @hlperez73 @adriansantor @Thetigri
 
 ## Licencia
-GPL-3.0 · ver LICENSE · Proyecto de Core Dumped (ETSISI, UPM)
-
-## Requisitos
-- Python 3.13.5 y la librería `requests`
-- <(Proximamente) Requisitos de la web: Node, framework, etc.>
-- Raspberry Pi 3B con MainsailOS (Klipper + Moonraker + Mainsail)
-- Impresora conectada a la Raspberry Pi por USB, y esta a la red por Wi-Fi
-
+GPL-3.0 · ver [LICENSE](LICENSE) · Proyecto de Core Dumped (ETSISI, UPM)

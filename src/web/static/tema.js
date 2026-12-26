@@ -5,14 +5,18 @@ const DIC = {
   "Inicio": "Home",
   "Visor": "Viewer",
   "Cola": "Queue",
+  "Iniciar sesión": "Sign in",
+  "Iniciar sesión en Core Dumped": "Sign in to Core Dumped",
   "Impresora 3D de la asociación": "Association 3D printer",
   "Envía piezas .gcode y consulta el estado de la Creality CR-10 V2 del laboratorio": "Send .gcode files and monitor the lab's Creality CR-10 V2",
   "Información de la impresora": "Printer information",
   "Cama": "Bed",
   "Ver": "View",
   "Pulsa un botón.": "Press a button.",
-  "Acciones rápidas para pausar o cancelar la impresión activa": "Quick actions to pause or cancel the active print",
   "Enviar una impresión": "Send a print",
+  "Inicia sesión con tu cuenta de socio en Core Dumped para subir archivos .gcode a la cola de impresión.": "Sign in with your Core Dumped member account to upload .gcode files to the print queue.",
+  "Tu impresión está en curso ahora mismo": "Your print is running right now",
+  "Abrir visor y controles": "Open viewer and controls",
   "Arrastra aquí tu archivo .gcode": "Drop your .gcode file here",
   "o haz clic para elegirlo": "or click to choose it",
   "Formato admitido: .gcode (OrcaSlicer)": "Supported format: .gcode (OrcaSlicer)",
@@ -45,10 +49,16 @@ const DIC = {
   "Enviar": "Send",
   "Solo se admiten archivos .gcode": "Only .gcode files are allowed",
   "Falta el archivo .gcode": "The .gcode file is missing",
-  "Pedido guardado. Ya aparece en el visor.": "Order saved. It is now in the viewer.",
+  "Pedido guardado. Ya aparece en el visor.": "Order saved. It is now pending review.",
   "Visor de pedidos": "Order viewer",
   "Inspecciona las trayectorias por capa y valida los parámetros antes de subir a Moonraker": "Inspect layer toolpaths and validate print settings before uploading to Moonraker",
+  "Acceso restringido": "Restricted access",
+  "El visor y los controles de impresión están reservados a administradores y a la persona cuya pieza se está imprimiendo en este momento.": "The viewer and print controls are restricted to administrators and the member whose part is currently printing.",
+  "Volver a inicio": "Back to home",
+  "Ver cola de impresión": "View print queue",
   "Pedidos pendientes": "Pending orders",
+  "Impresión en curso": "Active print",
+  "En curso": "Active",
   "Cargando…": "Loading…",
   "Información": "Information",
   "Elige un pedido.": "Choose an order.",
@@ -56,15 +66,18 @@ const DIC = {
   "Cargando pieza…": "Loading part…",
   "No se pudo abrir el pedido.": "Could not open the order.",
   "Arriba, lo calculado a partir del archivo; debajo, lo que indicó quien lo envió.": "Above, values parsed from the file; below, values submitted with the request.",
+  "Tu pieza se está imprimiendo en este momento. Puedes pausar, reanudar o cancelar si detectas algún problema.": "Your part is currently printing. You can pause, resume, or cancel if you notice an issue.",
   "Aceptando y subiendo el archivo…": "Accepting and uploading file…",
   "No se pudo aceptar el pedido.": "Could not accept the order.",
   "Pedido aceptado y archivo subido.": "Order accepted and file uploaded.",
   "Pedido aceptado, pero NO se pudo subir el archivo (mira abajo).": "Order accepted, but the file could not be uploaded (see below).",
+  "Pedido rechazado y eliminado.": "Order rejected and deleted.",
+  "¿Rechazar y eliminar este pedido pendiente?": "Reject and delete this pending order?",
   "Capa": "Layer",
   "Ver solo esta capa": "Show only this layer",
   "Arrastra para girar y usa la rueda para acercar.": "Drag to rotate, scroll to zoom.",
   "Aceptar pedido": "Accept order",
-  "✓ Aceptar pedido": "Accept order",
+  "Rechazar pedido": "Reject order",
   "Control de la impresora": "Printer control",
   "Pausa": "Pause",
   "Reanudar": "Resume",
@@ -88,15 +101,21 @@ const DIC = {
   "Confirmo que la impresora está libre": "I confirm the printer is free",
   "Marcar como ocupada": "Mark as busy",
   "Impresora libre": "Printer free",
-  "🟢 Impresora libre": "Printer free",
   "Sin confirmar: no se puede imprimir": "Not confirmed: printing is blocked",
-  "🔴 Sin confirmar: no se puede imprimir": "Not confirmed: printing is blocked",
+  "Imprimiendo ahora": "Printing now",
   "Sin hora: falta confirmar que la impresora está libre": "No time yet: confirm the printer is free",
   "Ya se cambió": "Already changed",
   "Todavía no": "Not yet",
   "Ese trabajo no arranca hasta que se cambie.": "This job will not start until the filament is changed.",
-  "Ya empezó a imprimirse": "It has started printing",
+  "Iniciar impresión": "Start print",
+  "Ya empezó a imprimirse": "Start print",
   "No hay pedidos aceptados con tiempo en el gcode.": "No accepted orders with print time in the gcode.",
+  "Registro de cambios": "Change log",
+  "Sin eventos registrados todavía.": "No events recorded yet.",
+  "Confirmó que la impresora está libre": "Confirmed printer is free",
+  "Marcó la impresora como ocupada": "Marked printer as busy",
+  "Ejecutó parada de emergencia (stop)": "Triggered emergency stop",
+  "Reinició el firmware de la impresora": "Restarted printer firmware",
   "¿Abortar la impresión?": "Abort the print?",
   "¿Parar del todo la impresora?": "Stop the printer completely?",
   "¿Reiniciar el firmware?": "Restart the firmware?",
@@ -110,11 +129,23 @@ const PATRONES = [
   [/^Hay que cambiar el filamento a (.*)$/, 'Change the filament to $1'],
   [/^Antes hay que cambiar a (\w+) (\w+)$/, (_, m, col) => `First change to ${m} ${DIC[col] || col}`],
   [/^Antes hay que cambiar a (.*)$/, 'First change to $1'],
-  [/^⚠ Antes hay que cambiar a (.*)$/, 'First change to $1'],
+  [/^Cambió filamento: (.*) → (.*)$/, 'Changed filament: $1 → $2'],
+  [/^Envió el pedido (.*)$/, 'Submitted order $1'],
+  [/^Aceptó el pedido (.*)$/, 'Accepted order $1'],
+  [/^Rechazó el pedido (.*)$/, 'Rejected order $1'],
+  [/^Inició la impresión de (.*)$/, 'Started printing $1'],
+  [/^Pausó la impresión (.*)$/, 'Paused print $1'],
+  [/^Reanudó la impresión (.*)$/, 'Resumed print $1'],
+  [/^Canceló la impresión (.*)$/, 'Cancelled print $1'],
+  [/^Impresión finalizada \((.*)\): (.*)$/, 'Print finished ($1): $2'],
   [/^Sin tiempo en el gcode \(fuera de la cola\): (.*)$/, 'Missing print time in gcode (outside queue): $1'],
   [/^Cola de (día|noche) · (Urgente|Normal|Sin prisa) · (\w+) (\w+) · (.*) · (\d+) puntos$/,
     (_, c, u, m, col, g, n) => `${c === 'día' ? 'Day' : 'Night'} queue · ${DIC[u] || u} · ${m} ${DIC[col] || col} · ${g} · ${n} points`]
 ];
+
+const APP_BASE = location.pathname.replace(/\/(visor|cola)\/?$/, '/').replace(/\/+$/, '/');
+window.APP_BASE = APP_BASE;
+window.apiUrl = ruta => APP_BASE + String(ruta).replace(/^\/+/, '');
 
 let idioma = 'es';
 let temaGuardado = 'oscuro';
@@ -134,12 +165,80 @@ window.t = texto => {
   return texto;
 };
 
+/* ---------- Sesión Supabase compartida en localStorage (Same-Origin) ---------- */
+
+let pbConfig = { supabase_url: '', supabase_anon_key: '', login_url: '/login?redirect=/impresora/', root_path: '' };
+window.pbSesion = { autenticado: false, login_url: '/login?redirect=/impresora/', usuario: null, impresion_activa: null };
+
+function buscarSesionStorage() {
+  try {
+    const claves = ['coredumped-auth-token'];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^sb-.*-auth-token$/.test(k) && !claves.includes(k)) claves.push(k);
+    }
+    for (const k of claves) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const sesion = parsed?.currentSession || parsed?.session || parsed;
+      if (sesion && typeof sesion.access_token === 'string' && sesion.access_token) {
+        return { clave: k, raiz: parsed, sesion };
+      }
+    }
+  } catch {}
+  return null;
+}
+
+async function obtenerTokenValido() {
+  const encontrado = buscarSesionStorage();
+  if (!encontrado) return null;
+  const { clave, raiz, sesion } = encontrado;
+  const ahora = Math.floor(Date.now() / 1000);
+  const expira = Number(sesion.expires_at || 0);
+
+  if (expira && expira - ahora < 120 && sesion.refresh_token && pbConfig.supabase_url && pbConfig.supabase_anon_key) {
+    try {
+      const r = await fetch(`${pbConfig.supabase_url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          apikey: pbConfig.supabase_anon_key,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ refresh_token: sesion.refresh_token })
+      });
+      if (r.ok) {
+        const nueva = await r.json();
+        if (nueva.access_token) {
+          const actualizada = raiz?.currentSession
+            ? { ...raiz, currentSession: { ...sesion, ...nueva } }
+            : { ...sesion, ...nueva };
+          try { localStorage.setItem(clave, JSON.stringify(actualizada)); } catch {}
+          return nueva.access_token;
+        }
+      }
+    } catch {}
+  }
+  return sesion.access_token;
+}
+
+window.apiFetch = async (ruta, opts = {}) => {
+  const headers = new Headers(opts.headers || {});
+  const token = await obtenerTokenValido();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  return fetch(window.apiUrl(ruta), { ...opts, headers });
+};
+
+/* ---------- Cabecera y pie compartidos ---------- */
+
 document.body.insertAdjacentHTML('afterbegin', `
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-group">
-        <a class="logo" href="/" aria-label="CoreDumped PrintBridge">
+        <a class="logo" href="${APP_BASE}" aria-label="CoreDumped PrintBridge">
           <span class="navbar-logo" aria-hidden="true">
             <svg class="prompt-svg" viewBox="0 0 112.57 154.99">
               <path fill="currentColor" fill-rule="evenodd" d="M112.57,72.68V83.35a12.92,12.92,0,0,1-5.44,10.42L6.37,154.25c-2.59,1.89-6.35.14-6.36-3l0-9.2a15.65,15.65,0,0,1,6.59-12.68L83.78,83.63A7.24,7.24,0,0,0,83.86,72L6.38,21.7A15.64,15.64,0,0,1,0,9.18L0,3.73C0,.61,3.83-1.12,6.42.82L107.3,62.36A12.9,12.9,0,0,1,112.57,72.68Z"/>
@@ -165,11 +264,12 @@ document.body.insertAdjacentHTML('afterbegin', `
 
       <nav id="nav-panel" class="nav-panel" aria-label="Navegación principal">
         <div class="nav-links">
-          <a href="/">Inicio</a>
-          <a href="/visor">Visor</a>
-          <a href="/cola">Cola</a>
+          <a href="${APP_BASE}" data-nav="inicio">Inicio</a>
+          <a href="${APP_BASE}visor" id="nav-visor" data-nav="visor" hidden>Visor</a>
+          <a href="${APP_BASE}cola" data-nav="cola">Cola</a>
         </div>
         <div class="nav-controls">
+          <div id="nav-sesion" class="nav-sesion"></div>
           <span class="idiomas" role="group" aria-label="Idioma">
             <button type="button" data-idioma="es">ES</button>
             <button type="button" data-idioma="en">EN</button>
@@ -201,7 +301,10 @@ document.body.insertAdjacentHTML('beforeend', `
   </footer>
 `);
 
-const activeLink = document.querySelector(`.nav-links a[href="${location.pathname}"]`);
+const rutaActual = location.pathname.endsWith('/visor') || location.pathname.endsWith('/visor/')
+  ? 'visor'
+  : (location.pathname.endsWith('/cola') || location.pathname.endsWith('/cola/') ? 'cola' : 'inicio');
+const activeLink = document.querySelector(`.nav-links a[data-nav="${rutaActual}"]`);
 if (activeLink) {
   activeLink.classList.add('activa');
   activeLink.setAttribute('aria-current', 'page');
@@ -259,6 +362,67 @@ document.getElementById('modo').onclick = () => {
   actualizarLabelModo();
   document.dispatchEvent(new Event('tema'));
 };
+
+function pintarSesionNav(sesion) {
+  const cont = document.getElementById('nav-sesion');
+  const navVisor = document.getElementById('nav-visor');
+  if (!cont || !navVisor) return;
+
+  const esAdmin = Boolean(sesion?.usuario?.es_admin);
+  const esAutorActivo = Boolean(sesion?.impresion_activa?.es_autor);
+  navVisor.hidden = !(esAdmin || esAutorActivo);
+  navVisor.replaceChildren();
+  if (esAutorActivo) {
+    const dot = document.createElement('i');
+    dot.className = 'status-dot is-ok';
+    dot.setAttribute('aria-hidden', 'true');
+    navVisor.append(dot);
+  }
+  navVisor.append(document.createTextNode('Visor'));
+
+  cont.replaceChildren();
+  if (sesion?.autenticado && sesion.usuario) {
+    const chip = document.createElement('span');
+    chip.className = 'user-chip';
+    chip.textContent = sesion.usuario.nombre;
+    cont.append(chip);
+    if (esAdmin) {
+      const tag = document.createElement('span');
+      tag.className = 'role-tag';
+      tag.textContent = 'admin';
+      cont.append(tag);
+    }
+  } else {
+    const a = document.createElement('a');
+    a.className = 'nav-login-link';
+    a.href = sesion?.login_url || '/login?redirect=/impresora/';
+    a.textContent = 'Iniciar sesión';
+    cont.append(a);
+  }
+}
+
+async function refrescarSesion() {
+  try {
+    const rCfg = await fetch(window.apiUrl('api/config'));
+    if (rCfg.ok) pbConfig = await rCfg.json();
+  } catch {}
+  try {
+    const rSes = await window.apiFetch('api/sesion');
+    if (rSes.ok) window.pbSesion = await rSes.json();
+  } catch {}
+  pintarSesionNav(window.pbSesion);
+  document.dispatchEvent(new CustomEvent('sesion', { detail: window.pbSesion }));
+  return window.pbSesion;
+}
+
+window.pbRefrescarSesion = refrescarSesion;
+window.pbReady = refrescarSesion();
+
+window.addEventListener('storage', e => {
+  if (!e.key || e.key === 'coredumped-auth-token' || /^sb-.*-auth-token$/.test(e.key)) {
+    refrescarSesion();
+  }
+});
 
 new MutationObserver(cambios => cambios.forEach(c =>
   c.type === 'characterData' ? traducir(c.target) : c.addedNodes.forEach(traducir)
