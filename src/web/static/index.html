@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Impresora 3D · PrintBridge</title>
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <script>try{document.documentElement.dataset.modo=localStorage.getItem('modo')||'oscuro'}catch{document.documentElement.dataset.modo='oscuro'}</script>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" type="image/svg+xml" href="static/favicon.svg">
+  <script src="static/modo-init.js"></script>
+  <link rel="stylesheet" href="static/styles.css">
 </head>
 <body>
 <main id="main-content" tabindex="-1">
@@ -15,38 +15,29 @@
     <p class="lead">Envía piezas .gcode y consulta el estado de la Creality CR-10 V2 del laboratorio</p>
   </div>
 
-  <div class="top-panels">
-    <section class="window">
-      <div class="window-bar" aria-hidden="true">
-        <i></i><i></i><i></i>
-        <span>creality.py --status</span>
-      </div>
-      <div class="window-body">
-        <h2>Información de la impresora</h2>
-        <div class="fila info">
-          <button type="button" data-orden="extruder">Extruder</button>
-          <button type="button" data-orden="bed">Cama</button>
-          <button type="button" data-orden="info">Ver</button>
-        </div>
-        <pre id="salida" aria-live="polite">Pulsa un botón.</pre>
-      </div>
-    </section>
-
-    <section class="window">
-      <div class="window-bar" aria-hidden="true">
-        <i></i><i></i><i></i>
-        <span>creality.py --control</span>
-      </div>
-      <div class="window-body">
-        <h2>Control de la impresora</h2>
-        <p class="section-hint">Acciones rápidas para pausar o cancelar la impresión activa</p>
-        <div class="fila info control-panel-actions">
-          <button type="button" data-orden="pause">Pausa</button>
-          <button type="button" data-orden="cancel" class="btn-danger">Cancel</button>
-        </div>
-      </div>
-    </section>
+  <div id="aviso-activa" class="active-banner" hidden>
+    <div class="active-banner-info">
+      <span class="status-badge is-ok"><i class="status-dot" aria-hidden="true"></i><span>Tu impresión está en curso ahora mismo</span></span>
+      <span id="aviso-activa-detalle" class="active-banner-meta"></span>
+    </div>
+    <a id="aviso-activa-link" class="btn-principal-link" href="visor">Abrir visor y controles</a>
   </div>
+
+  <section class="window">
+    <div class="window-bar" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span>creality.py --status</span>
+    </div>
+    <div class="window-body">
+      <h2>Información de la impresora</h2>
+      <div class="fila info">
+        <button type="button" data-orden="extruder">Extruder</button>
+        <button type="button" data-orden="bed">Cama</button>
+        <button type="button" data-orden="info">Ver</button>
+      </div>
+      <pre id="salida" aria-live="polite">Pulsa un botón.</pre>
+    </div>
+  </section>
 
   <section class="window">
     <div class="window-bar" aria-hidden="true">
@@ -55,7 +46,13 @@
     </div>
     <div class="window-body">
       <h2>Enviar una impresión</h2>
-      <form id="form" class="envio">
+
+      <div id="bloqueo-login" class="auth-gate" hidden>
+        <p class="section-hint">Inicia sesión con tu cuenta de socio en Core Dumped para subir archivos .gcode a la cola de impresión.</p>
+        <a id="btn-login-form" class="btn-principal-link" href="/login?redirect=/impresora/">Iniciar sesión en Core Dumped</a>
+      </div>
+
+      <form id="form" class="envio" hidden>
         <label id="zona">
           <span class="zona-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -120,8 +117,8 @@
     </div>
   </section>
 </main>
-<script src="/static/tema.js"></script>
-<script src="/static/impresora.js"></script>
-<script src="/static/app.js"></script>
+<script src="static/tema.js"></script>
+<script src="static/impresora.js"></script>
+<script src="static/app.js"></script>
 </body>
 </html>

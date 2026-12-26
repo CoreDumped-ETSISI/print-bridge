@@ -226,6 +226,7 @@ body {
 .nav-links a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 32px;
   padding: 0 12px;
   border-radius: 6px;
@@ -234,6 +235,50 @@ body {
   font-weight: 400;
   text-decoration: none;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.nav-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-chip {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.role-tag {
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.nav-login-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.nav-login-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .nav-links a:hover {
@@ -1331,6 +1376,191 @@ canvas#vista:active {
 
 .cola-sin:empty {
   display: none;
+}
+
+/* ---------- Auth gate, active banner, visor actions & admin audit log ---------- */
+
+.active-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--status-ok) 45%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--status-ok) 8%, var(--surface));
+}
+
+.active-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.active-banner-meta {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.btn-principal-link,
+.btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.btn-principal-link {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-principal-link:hover {
+  background: var(--accent-hover);
+  color: var(--accent-contrast);
+}
+
+.btn-secondary-link {
+  border: 1px solid var(--border);
+  background: var(--control-bg);
+  color: var(--text);
+}
+
+.btn-secondary-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-compact {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.visor-layout--single {
+  grid-template-columns: 1fr;
+}
+
+.visor-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+#rechazar {
+  height: 44px;
+  padding: 0 18px;
+}
+
+.order-active-btn {
+  border-color: color-mix(in srgb, var(--status-ok) 50%, var(--border)) !important;
+}
+
+.filamento-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.cola-author {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.audit-item {
+  display: grid;
+  grid-template-columns: 148px 132px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.audit-time {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.audit-user {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-msg {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.audit-empty {
+  padding: 12px 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .visor-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-item {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 
 /* ---------- Footer (estilo 2026-website) ---------- */

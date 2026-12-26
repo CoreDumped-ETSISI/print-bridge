@@ -11,6 +11,7 @@ const TIPOS = [
 ];
 let actual = null, velMax = 0, mm = 0, seg_ = 0, centro = [150, 150], alto = 0;
 let capas = [], giro = -0.6, incl = 0.6, zoom = 1;
+let esAdmin = false;
 
 function leer(texto) {
   const porZ = new Map();
@@ -119,7 +120,7 @@ function dibujar() {
 function centrar() {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const c of capas) c.seg.forEach((s, t) => {
-    if (t > 5) return; // sin falda ni línea de purga
+    if (t > 5) return;
     for (let i = 0; i < s.length; i += 2) {
       x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]);
       y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]);
@@ -137,14 +138,7 @@ function crear(etiqueta, texto, clase = '') {
   return el;
 }
 
-async function abrir(pedido, boton) {
-  actual = null;
-  $('aceptar').disabled = true;
-  document.querySelectorAll('#lista button').forEach(b => b.classList.toggle('is-active', b === boton));
-  $('info').textContent = 'Cargando pieza…';
-  const r = await fetch(`/api/pedidos/${pedido.id}/gcode`);
-  if (!r.ok) { $('info').textContent = 'No se pudo abrir el pedido.'; return; }
-  const texto = await r.text();
+function pintarGcode(texto, datos, mensaje) {
   capas = leer(texto);
   centrar();
   $('capas').max = capas.length || 1;
@@ -165,30 +159,109 @@ async function abrir(pedido, boton) {
     d.append(crear('small', k), crear('strong', v));
     return d;
   }));
-  $('detalle').replaceChildren(...Object.entries(pedido.datos).flatMap(([k, v]) =>
-    [crear('dt', k + (k === 'tiempo' || k === 'gramos' ? ' (indicado)' : '')), crear('dd', v)]));
-  $('info').textContent = 'Arriba, lo calculado a partir del archivo; debajo, lo que indicó quien lo envió.';
-  actual = pedido;
-  $('aceptar').disabled = false;
+  const ocultos = new Set(['autor_id', 'moonraker_filename']);
+  $('detalle').replaceChildren(...Object.entries(datos)
+    .filter(([k]) => !ocultos.has(k))
+    .flatMap(([k, v]) => [crear('dt', k + (k === 'tiempo' || k === 'gramos' ? ' (indicado)' : '')), crear('dd', String(v))]));
+  $('info').textContent = mensaje;
   dibujar();
 }
 
-async function iniciar() {
-  const pedidos = await (await fetch('/api/pedidos')).json();
+async function abrirPendiente(pedido, boton) {
+  actual = null;
+  $('aceptar').disabled = true;
+  $('rechazar').disabled = true;
+  $('visor-badge-activo').hidden = true;
+  $('admin-acciones').hidden = !esAdmin;
+  document.querySelectorAll('#lista button').forEach(b => b.classList.toggle('is-active', b === boton));
+  $('info').textContent = 'Cargando pieza…';
+  const r = await window.apiFetch(`api/pedidos/${pedido.id}/gcode`);
+  if (!r.ok) { $('info').textContent = 'No se pudo abrir el pedido.'; return; }
+  const texto = await r.text();
+  pintarGcode(texto, pedido.datos, 'Arriba, lo calculado a partir del archivo; debajo, lo que indicó quien lo envió.');
+  actual = pedido;
+  $('aceptar').disabled = false;
+  $('rechazar').disabled = false;
+}
+
+async function abrirActivo(boton) {
+  actual = null;
+  $('aceptar').disabled = true;
+  $('rechazar').disabled = true;
+  $('admin-acciones').hidden = true;
+  $('visor-badge-activo').hidden = false;
+  if (boton) document.querySelectorAll('#lista button').forEach(b => b.classList.toggle('is-active', b === boton));
+  $('info').textContent = 'Cargando pieza…';
+  const rMeta = await window.apiFetch('api/visor/activo');
+  if (!rMeta.ok) { $('info').textContent = 'No se pudo abrir el pedido.'; return; }
+  const meta = await rMeta.json();
+  const rGcode = await window.apiFetch('api/visor/activo/gcode');
+  if (!rGcode.ok) { $('info').textContent = 'No se pudo abrir el pedido.'; return; }
+  const texto = await rGcode.text();
+  const msg = esAdmin
+    ? `Impresión en curso (${meta.estado} · ${meta.progreso}%).`
+    : 'Tu pieza se está imprimiendo en este momento. Puedes pausar, reanudar o cancelar si detectas algún problema.';
+  pintarGcode(texto, meta.datos, msg);
+}
+
+async function iniciar(sesion) {
+  esAdmin = Boolean(sesion?.usuario?.es_admin);
+  const esAutorActivo = Boolean(sesion?.impresion_activa?.es_autor);
+  const tieneAcceso = esAdmin || esAutorActivo;
+
+  $('visor-inicio-btn').href = window.APP_BASE;
+  $('visor-cola-btn').href = `${window.APP_BASE}cola`;
+  $('visor-login-btn').href = sesion?.login_url || '/login?redirect=/impresora/';
+  $('visor-login-btn').hidden = Boolean(sesion?.autenticado);
+
+  $('visor-restringido').hidden = tieneAcceso;
+  $('visor-layout').hidden = !tieneAcceso;
+  $('panel-control').hidden = !tieneAcceso;
+
+  if (!tieneAcceso) return;
+
+  document.querySelectorAll('.solo-admin').forEach(el => { el.hidden = !esAdmin; });
+  $('panel-pedidos').hidden = !esAdmin;
+  $('visor-layout').classList.toggle('visor-layout--single', !esAdmin);
+  $('admin-acciones').hidden = !esAdmin;
+
+  if (!esAdmin) {
+    await abrirActivo(null);
+    return;
+  }
+
   $('lista').replaceChildren();
-  if (!pedidos.length) {
+  let hayAlgo = false;
+  if (sesion?.impresion_activa?.en_curso) {
+    hayAlgo = true;
+    const bAct = document.createElement('button');
+    bAct.type = 'button';
+    bAct.className = 'order-active-btn';
+    bAct.append(
+      crear('span', sesion.impresion_activa.archivo || 'Impresión en curso', 'order-title'),
+      crear('span', `En curso · ${sesion.impresion_activa.estado} · ${sesion.impresion_activa.progreso ?? 0}%`, 'order-meta')
+    );
+    bAct.onclick = () => abrirActivo(bAct);
+    $('lista').append(bAct);
+  }
+
+  const r = await window.apiFetch('api/pedidos');
+  const pedidos = r.ok ? await r.json() : [];
+  for (const p of pedidos) {
+    hayAlgo = true;
+    const b = document.createElement('button');
+    b.type = 'button';
+    const autor = p.datos.autor_nombre ? ` · ${p.datos.autor_nombre}` : '';
+    b.append(
+      crear('span', p.datos.archivo, 'order-title'),
+      crear('span', `${p.datos.fecha} · ${p.datos.urgencia}${autor}`, 'order-meta')
+    );
+    b.onclick = () => abrirPendiente(p, b);
+    $('lista').append(b);
+  }
+
+  if (!hayAlgo) {
     $('lista').textContent = 'No hay pedidos pendientes.';
-  } else {
-    for (const p of pedidos) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.append(
-        crear('span', p.datos.archivo, 'order-title'),
-        crear('span', `${p.datos.fecha} · ${p.datos.urgencia}`, 'order-meta')
-      );
-      b.onclick = () => abrir(p, b);
-      $('lista').append(b);
-    }
   }
   dibujar();
 }
@@ -196,17 +269,42 @@ async function iniciar() {
 $('aceptar').onclick = async () => {
   if (!actual) return;
   $('aceptar').disabled = true;
+  $('rechazar').disabled = true;
   $('info').textContent = 'Aceptando y subiendo el archivo…';
-  const r = await fetch(`/api/pedidos/${actual.id}/aceptar`, { method: 'POST' });
-  if (!r.ok) { $('info').textContent = 'No se pudo aceptar el pedido.'; return; }
+  const r = await window.apiFetch(`api/pedidos/${actual.id}/aceptar`, { method: 'POST' });
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    $('info').textContent = res.detail || 'No se pudo aceptar el pedido.';
+    $('aceptar').disabled = false;
+    $('rechazar').disabled = false;
+    return;
+  }
   actual = null; capas = [];
   centrar();
   $('resumen').replaceChildren();
   $('detalle').replaceChildren();
-  const res = await r.json();
   $('info').textContent = res.ok ? 'Pedido aceptado y archivo subido.' : 'Pedido aceptado, pero NO se pudo subir el archivo (mira abajo).';
-  $('salida').textContent = res.salida;
-  iniciar();
+  $('salida').textContent = res.salida || '';
+  await iniciar(await window.pbRefrescarSesion());
+};
+
+$('rechazar').onclick = async () => {
+  if (!actual || !confirm(t('¿Rechazar y eliminar este pedido pendiente?'))) return;
+  $('aceptar').disabled = true;
+  $('rechazar').disabled = true;
+  const r = await window.apiFetch(`api/pedidos/${actual.id}`, { method: 'DELETE' });
+  if (!r.ok) {
+    $('info').textContent = 'No se pudo abrir el pedido.';
+    $('aceptar').disabled = false;
+    $('rechazar').disabled = false;
+    return;
+  }
+  actual = null; capas = [];
+  centrar();
+  $('resumen').replaceChildren();
+  $('detalle').replaceChildren();
+  $('info').textContent = 'Pedido rechazado y eliminado.';
+  await iniciar(await window.pbRefrescarSesion());
 };
 
 $('leyenda').innerHTML = TIPOS.map(t =>
@@ -226,4 +324,10 @@ $('vista').onpointermove = e => {
 };
 $('vista').onwheel = e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.15 : 0.87; dibujar(); };
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(dibujar).observe($('vista'));
-iniciar();
+
+window.pbReady.then(iniciar);
+document.addEventListener('sesion', e => iniciar(e.detail));
+document.addEventListener('impresora-cambio', async () => {
+  const ses = await window.pbRefrescarSesion();
+  await iniciar(ses);
+});
