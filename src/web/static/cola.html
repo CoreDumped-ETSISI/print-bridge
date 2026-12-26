@@ -1,20 +1,44 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cola de impresión</title>
-<link rel="stylesheet" href="/static/styles.css">
-<main>
-  <h1>Cola de impresión</h1>
-  <div id="libre" class="tarjetas"></div>
-  <p>Filamento cargado:
-    <select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select>
-    <select id="color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select>
-    <button id="guardar">Guardar</button></p>
-  <div id="aviso" class="tarjetas"></div>
-  <ol id="cola" class="cola"></ol>
-  <p id="sin"></p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cola de impresión · PrintBridge</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script>try{document.documentElement.dataset.modo=localStorage.getItem('modo')||'oscuro'}catch{document.documentElement.dataset.modo='oscuro'}</script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<main id="main-content" tabindex="-1">
+  <div class="page-head">
+    <h1>Cola de impresión</h1>
+    <p class="lead">Planificación automática por franjas de día y noche según urgencia, filamento y duración</p>
+  </div>
+
+  <section class="cola-toolbar" aria-label="Estado y filamento">
+    <div id="libre" class="estado-impresora"></div>
+    <div class="filamento-control">
+      <span class="filamento-label">Filamento cargado:</span>
+      <select id="material" aria-label="Tipo de filamento"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select>
+      <select id="color" aria-label="Color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select>
+      <button type="button" id="guardar">Guardar</button>
+    </div>
+  </section>
+
+  <div id="aviso" class="cola-avisos"></div>
+
+  <section class="window">
+    <div class="window-bar" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span>cola.py --plan</span>
+    </div>
+    <div class="window-body">
+      <ol id="cola" class="cola"></ol>
+      <p id="sin" class="cola-sin"></p>
+    </div>
+  </section>
 </main>
 <script src="/static/tema.js"></script>
 <script src="/static/cola.js"></script>
+</body>
 </html>
