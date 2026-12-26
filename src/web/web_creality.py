@@ -90,7 +90,6 @@ class SubpathStripMiddleware:
                 return
             if path.startswith(f"{ROOT_PATH}/"):
                 scope = dict(scope)
-                scope["root_path"] = ROOT_PATH
                 scope["path"] = path[len(ROOT_PATH):] or "/"
         await self.asgi_app(scope, receive, send)
 

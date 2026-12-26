@@ -119,6 +119,9 @@ class TestPrintBridgeRBAC(unittest.TestCase):
     def test_subpath_and_anon_permissions(self) -> None:
         self.assertEqual(self.client.get("/impresora/healthz").status_code, 200)
         self.assertEqual(self.client.get("/impresora/").status_code, 200)
+        r_css = self.client.get("/impresora/static/styles.css")
+        self.assertEqual(r_css.status_code, 200)
+        self.assertIn("text/css", r_css.headers.get("content-type", ""))
         self.assertEqual(self.client.get("/impresora/api/cola").status_code, 200)
         # Telemetría pública solo lectura
         r_ext = self.client.post("/impresora/api/impresora/extruder")
