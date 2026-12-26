@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cola de impresión</title>
+<link rel="stylesheet" href="/static/styles.css">
+<main>
+  <h1>Cola de impresión</h1>
+  <div id="libre" class="tarjetas"></div>
+  <p>Filamento cargado:
+    <select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select>
+    <select id="color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select>
+    <button id="guardar">Guardar</button></p>
+  <div id="aviso" class="tarjetas"></div>
+  <ol id="cola" class="cola"></ol>
+  <p id="sin"></p>
+</main>
+<script src="/static/tema.js"></script>
+<script src="/static/cola.js"></script>
+</html>

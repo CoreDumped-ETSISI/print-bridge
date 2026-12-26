@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor de pedidos</title>
+<link rel="stylesheet" href="/static/styles.css">
+<main>
+  <h1>Visor de pedidos</h1>
+  <div id="lista">Cargando…</div>
+  <h2>Información</h2>
+  <p id="info">Elige un pedido.</p>
+  <div id="resumen" class="tarjetas"></div>
+  <dl id="detalle" class="detalle"></dl>
+  <canvas id="vista"></canvas>
+  <p class="leyenda" id="leyenda"></p>
+  <label>Capa <output id="num">0</output><input type="range" id="capas" min="1" max="1" value="1"></label>
+  <label><input type="checkbox" id="sola" style="display:inline;width:auto"> Ver solo esta capa</label>
+  <p>Arrastra para girar y usa la rueda para acercar.</p>
+  <button id="aceptar" class="principal" disabled>✓ Aceptar pedido</button>
+  <h2>Control de la impresora</h2>
+  <div class="fila info"><button type="button" data-orden="pause">Pausa</button><button type="button" data-orden="resume">Reanudar</button><button type="button" data-orden="restart">Restart</button><button type="button" data-orden="stop">Stop</button><button type="button" data-orden="cancel">Cancel</button></div>
+  <pre id="salida" aria-live="polite"></pre>
+</main>
+<script src="/static/tema.js"></script>
+<script src="/static/impresora.js"></script>
+<script src="/static/visor.js"></script>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impresora 3D de la asociación</title>
+<link rel="stylesheet" href="/static/styles.css">
+<main>
+  <h1>Impresora 3D de la asociación</h1>
+  <h2>Información de la impresora</h2>
+  <div class="fila info">
+    <button type="button" data-orden="extruder">Extruder</button>
+    <button type="button" data-orden="bed">Cama</button>
+    <button type="button" data-orden="info">Ver</button>
+  </div>
+  <pre id="salida" aria-live="polite">Pulsa un botón.</pre>
+
+  <h2>Control de la impresora</h2>
+  <div class="fila info">
+    <button type="button" data-orden="pause">Pausa</button>
+    <button type="button" data-orden="cancel">Cancel</button>
+  </div>
+
+  <h2>Enviar una impresión</h2>
+  <form id="form" class="envio">
+    <label id="zona">
+      <span id="nombre">Arrastra aquí tu archivo .gcode<br>o haz clic para elegirlo</span>
+      <input type="file" id="archivo" accept=".gcode" hidden>
+    </label>
+    <div>
+<label class="switch"><input type="checkbox" id="avanzado"> Modo avanzado</label>
+<label>Tipo de filamento<select id="material" name="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select></label>
+<label>Color<select id="color" name="color"><option>Negro</option><option>Blanco</option><option>Rojo</option><option>Azul</option><option>Verde</option><option>Amarillo</option></select></label>
+<label>Tiempo de impresión<input id="tiempo" name="tiempo" placeholder="Ej.: 2 h 30 min" required></label>
+<label>Material estimado (gramos)<input name="gramos" type="number" min="1" step="any" required></label>
+<label>Tipo de soporte<select id="soporte" name="soporte"><option>Ninguno</option><option>Normal</option><option>Árbol</option><option>Orgánico</option></select></label>
+<label>Urgencia<select id="urgencia" name="urgencia"><option>Normal</option><option>Urgente</option><option>Sin prisa</option></select></label>
+<label class="avanzado">Tipo de relleno<select id="relleno" name="relleno"><option>Gyroid</option><option>Grid</option><option>Cúbico</option><option>Triángulos</option><option>Panal</option><option>Líneas</option></select></label>
+<label class="avanzado">Porcentaje de relleno<input name="porcentaje" type="number" min="0" max="100" value="15" required></label>
+<label class="avanzado">Cantidad de paredes<input name="paredes" type="number" min="1" max="20" value="2" required></label>
+<label class="avanzado">Altura de capa (mm)<input name="capa" type="number" min="0.05" max="0.6" step="0.01" value="0.2" required></label>
+<button class="principal">Enviar</button>
+<p id="estado" role="status"></p>
+</div>
+  </form>
+</main>
+<script src="/static/tema.js"></script>
+<script src="/static/impresora.js"></script>
+<script src="/static/app.js"></script>
+</html>
