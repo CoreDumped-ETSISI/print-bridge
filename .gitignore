@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+src/web/data/
+src/web/pedidos/
+src/web/pedidos_aceptados/
+src/web/pedidos_imprimiendo/
+src/web/pedidos_impresos/
+src/web/estado.json
+src/web/filamento.json
+src/web/historial.db*
+.playwright-cli/
