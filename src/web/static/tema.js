@@ -7,6 +7,8 @@ const DIC = {
   "Cola": "Queue",
   "Iniciar sesión": "Sign in",
   "Iniciar sesión en Core Dumped": "Sign in to Core Dumped",
+  "Cerrar sesión": "Sign out",
+  "Sesión activa": "Active session",
   "Impresora 3D de la asociación": "Association 3D printer",
   "Envía piezas .gcode y consulta el estado de la Creality CR-10 V2 del laboratorio": "Send .gcode files and monitor the lab's Creality CR-10 V2",
   "Información de la impresora": "Printer information",
@@ -363,6 +365,38 @@ document.getElementById('modo').onclick = () => {
   document.dispatchEvent(new Event('tema'));
 };
 
+async function cerrarSesion() {
+  const encontrado = buscarSesionStorage();
+  if (encontrado?.sesion?.access_token && pbConfig.supabase_url && pbConfig.supabase_anon_key) {
+    try {
+      await fetch(`${pbConfig.supabase_url}/auth/v1/logout`, {
+        method: 'POST',
+        headers: {
+          apikey: pbConfig.supabase_anon_key,
+          Authorization: `Bearer ${encontrado.sesion.access_token}`
+        }
+      });
+    } catch {}
+  }
+  try {
+    const borrar = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k === 'coredumped-auth-token' || (k && /^sb-.*-auth-token$/.test(k))) borrar.push(k);
+    }
+    borrar.forEach(k => localStorage.removeItem(k));
+  } catch {}
+  window.pbSesion = {
+    autenticado: false,
+    login_url: window.pbSesion?.login_url || pbConfig.login_url || '/login?redirect=/impresora/',
+    usuario: null,
+    impresion_activa: null
+  };
+  await refrescarSesion();
+}
+
+window.pbCerrarSesion = cerrarSesion;
+
 function pintarSesionNav(sesion) {
   const cont = document.getElementById('nav-sesion');
   const navVisor = document.getElementById('nav-visor');
@@ -382,16 +416,80 @@ function pintarSesionNav(sesion) {
 
   cont.replaceChildren();
   if (sesion?.autenticado && sesion.usuario) {
+    const wrap = document.createElement('div');
+    wrap.className = 'user-menu';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'user-menu-btn';
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+
     const chip = document.createElement('span');
     chip.className = 'user-chip';
     chip.textContent = sesion.usuario.nombre;
-    cont.append(chip);
+    trigger.append(chip);
+
     if (esAdmin) {
       const tag = document.createElement('span');
       tag.className = 'role-tag';
       tag.textContent = 'admin';
-      cont.append(tag);
+      trigger.append(tag);
     }
+
+    trigger.insertAdjacentHTML('beforeend', `<svg class="user-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>`);
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'user-dropdown';
+    dropdown.setAttribute('role', 'menu');
+    dropdown.hidden = true;
+
+    const head = document.createElement('div');
+    head.className = 'user-dropdown-head';
+    const lbl = document.createElement('span');
+    lbl.className = 'user-dropdown-label';
+    lbl.textContent = 'Sesión activa';
+    const name = document.createElement('strong');
+    name.className = 'user-dropdown-name';
+    name.textContent = sesion.usuario.display_name || sesion.usuario.nombre;
+    head.append(lbl, name);
+
+    const logoutBtn = document.createElement('button');
+    logoutBtn.type = 'button';
+    logoutBtn.className = 'user-logout-btn';
+    logoutBtn.setAttribute('role', 'menuitem');
+    logoutBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"/><path d="M9 12h12l-3 -3"/><path d="M18 15l3 -3"/></svg><span>Cerrar sesión</span>`;
+    logoutBtn.onclick = async () => {
+      dropdown.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      await cerrarSesion();
+    };
+
+    const cerrarMenu = () => {
+      dropdown.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.onclick = e => {
+      e.stopPropagation();
+      const abrir = dropdown.hidden;
+      dropdown.hidden = !abrir;
+      trigger.setAttribute('aria-expanded', String(abrir));
+    };
+
+    document.addEventListener('click', e => {
+      if (!wrap.isConnected || !wrap.contains(e.target)) cerrarMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !dropdown.hidden) {
+        cerrarMenu();
+        trigger.focus();
+      }
+    });
+
+    dropdown.append(head, logoutBtn);
+    wrap.append(trigger, dropdown);
+    cont.append(wrap);
   } else {
     const a = document.createElement('a');
     a.className = 'nav-login-link';
