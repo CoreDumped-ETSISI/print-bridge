@@ -28,14 +28,18 @@ SAMPLE_GCODE = (
     "G90\nM83\n;TYPE:Outer wall\nG0 X100 Y100 Z0.2\nG1 X120 Y100 E1.2 F1800\n"
 ).encode("utf-8")
 
-ADMIN = auth.Actor(id="u-admin", email="admin@coredumped.es", username="junta", display_name="Junta", roles=("admin", "member"))
-MEMBER_A = auth.Actor(id="u-alice", email="alice@upm.es", username="alice", display_name="Alice", roles=("member",))
-MEMBER_B = auth.Actor(id="u-bob", email="bob@upm.es", username="bob", display_name="Bob", roles=("member",))
+ADMIN = auth.Actor(id="u-admin", email="admin@coredumped.es", username="junta", display_name="Junta", roles=("admin", "member", "user"))
+PRINT_ADMIN = auth.Actor(id="u-padmin", email="impresora@coredumped.es", username="encargado3d", display_name="Encargado 3D", roles=("member", "print-admin", "user"))
+MEMBER_A = auth.Actor(id="u-alice", email="alice@upm.es", username="alice", display_name="Alice", roles=("member", "user"))
+MEMBER_B = auth.Actor(id="u-bob", email="bob@upm.es", username="bob", display_name="Bob", roles=("member", "user"))
+BASIC_USER = auth.Actor(id="u-carol", email="carol@upm.es", username="carol", display_name="Carol", roles=("user",))
 
 TOKENS = {
     "tok-admin": ADMIN,
+    "tok-padmin": PRINT_ADMIN,
     "tok-alice": MEMBER_A,
     "tok-bob": MEMBER_B,
+    "tok-carol": BASIC_USER,
 }
 
 
@@ -213,6 +217,52 @@ class TestPrintBridgeRBAC(unittest.TestCase):
         self.assertIn(("impresion_iniciada", "@junta"), acciones_usuarios)
         self.assertIn(("impresion_pausada", "@alice"), acciones_usuarios)
         self.assertIn(("impresion_cancelada", "@alice"), acciones_usuarios)
+
+    def test_user_and_print_admin_roles(self) -> None:
+        # 1. Usuario básico ('user') puede enviar pedidos a la cola pero no administrar
+        r_post = self.client.post(
+            "/impresora/api/pedidos",
+            headers=hdr("tok-carol"),
+            data={
+                "material": "PLA",
+                "color": "Blanco",
+                "tiempo": "30 min",
+                "gramos": "8.0",
+                "soporte": "Ninguno",
+                "urgencia": "Normal",
+            },
+            files={"archivo": ("llavero.gcode", io.BytesIO(SAMPLE_GCODE), "application/octet-stream")},
+        )
+        self.assertEqual(r_post.status_code, 200)
+        ident = r_post.json()["id"]
+        self.assertEqual(self.client.post(f"/impresora/api/pedidos/{ident}/aceptar", headers=hdr("tok-carol")).status_code, 403)
+        self.assertEqual(self.client.get("/impresora/api/cola/historial", headers=hdr("tok-carol")).status_code, 403)
+
+        # 2. print-admin tiene es_admin=True y acceso completo a la impresora e historial
+        r_ses_pa = self.client.get("/impresora/api/sesion", headers=hdr("tok-padmin")).json()
+        self.assertTrue(r_ses_pa["usuario"]["es_admin"])
+        self.assertIn("print-admin", r_ses_pa["usuario"]["roles"])
+        self.assertEqual(self.client.post(f"/impresora/api/pedidos/{ident}/aceptar", headers=hdr("tok-padmin")).status_code, 200)
+        self.assertEqual(self.client.post("/impresora/api/libre/true", headers=hdr("tok-padmin")).status_code, 200)
+        self.assertEqual(
+            self.client.post("/impresora/api/filamento", headers=hdr("tok-padmin"), json={"filamento": "PLA Blanco"}).status_code,
+            200,
+        )
+        self.assertEqual(self.client.post(f"/impresora/api/cola/{ident}/empezado", headers=hdr("tok-padmin")).status_code, 200)
+
+        # 3. Carol ('user') controla su propia impresión activa, pero no órdenes críticas
+        self.assertEqual(self.client.get("/impresora/api/visor/activo", headers=hdr("tok-carol")).status_code, 200)
+        self.assertEqual(self.client.post("/impresora/api/impresora/pause", headers=hdr("tok-carol")).status_code, 200)
+        self.assertEqual(self.client.post("/impresora/api/impresora/stop", headers=hdr("tok-carol")).status_code, 403)
+        self.assertEqual(self.client.post("/impresora/api/impresora/cancel", headers=hdr("tok-carol")).status_code, 200)
+
+        # 4. print-admin puede ejecutar órdenes críticas y consultar historial (registrado con rol print-admin)
+        self.assertEqual(self.client.post("/impresora/api/impresora/stop", headers=hdr("tok-padmin")).status_code, 200)
+        r_hist = self.client.get("/impresora/api/cola/historial", headers=hdr("tok-padmin"))
+        self.assertEqual(r_hist.status_code, 200)
+        eventos = r_hist.json()["eventos"]
+        self.assertTrue(any(e["accion"] == "pedido_aceptado" and e["rol"] == "print-admin" for e in eventos))
+        self.assertTrue(any(e["accion"] == "pedido_enviado" and e["rol"] == "user" for e in eventos))
 
 
 if __name__ == "__main__":

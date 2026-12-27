@@ -433,7 +433,9 @@ function pintarSesionNav(sesion) {
     if (esAdmin) {
       const tag = document.createElement('span');
       tag.className = 'role-tag';
-      tag.textContent = 'admin';
+      tag.textContent = Array.isArray(sesion.usuario.roles) && sesion.usuario.roles.includes('admin')
+        ? 'admin'
+        : 'print-admin';
       trigger.append(tag);
     }
 

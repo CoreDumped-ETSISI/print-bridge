@@ -29,7 +29,7 @@ class Actor:
 
     @property
     def es_admin(self) -> bool:
-        return "admin" in self.roles
+        return "admin" in self.roles or "print-admin" in self.roles
 
     @property
     def etiqueta(self) -> str:
@@ -39,11 +39,15 @@ class Actor:
 
     @property
     def rol_principal(self) -> str:
-        if self.es_admin:
+        if "admin" in self.roles:
             return "admin"
+        if "print-admin" in self.roles:
+            return "print-admin"
         if "editor" in self.roles:
             return "editor"
-        return "member"
+        if "member" in self.roles:
+            return "member"
+        return "user"
 
 
 def supabase_url() -> str:
@@ -99,7 +103,7 @@ def verificar_token(token: str) -> Actor:
     email = user_data.get("email")
 
     uid_q = quote(str(uid), safe="")
-    roles: list[str] = ["member"]
+    roles: list[str] = ["user"]
     username: str | None = None
     fallback_name = (
         (user_data.get("user_metadata") or {}).get("display_name")
@@ -186,5 +190,5 @@ def requerir_miembro(request: Request) -> Actor:
 def requerir_admin(request: Request) -> Actor:
     actor = requerir_miembro(request)
     if not actor.es_admin:
-        raise HTTPException(403, "Se requiere rol admin para realizar esta acción.")
+        raise HTTPException(403, "Se requiere rol admin o print-admin para realizar esta acción.")
     return actor
